@@ -54,3 +54,31 @@ def test_adaptive_compression_on_skewed_data():
     assert len(encoded_bits) < uncompressed_bits
     decoded = AdaptiveHuffmanCodec.decode_to_string(encoded_bits)
     assert decoded == text
+
+
+def test_adaptive_decode_rejects_invalid_bit_characters():
+    encoded = AdaptiveHuffmanCodec.encode("abracadabra")
+    corrupted = encoded[:-1] + "2"
+    with pytest.raises(ValueError, match="Invalid bit"):
+        AdaptiveHuffmanCodec.decode_to_bytes(corrupted)
+
+    with pytest.raises(ValueError, match="Invalid bit"):
+        AdaptiveHuffmanCodec.decode_to_bytes("0101_010")
+
+
+def test_adaptive_decode_rejects_truncated_bitstreams():
+    # Truncated initial 8-bit literal
+    with pytest.raises(ValueError, match="Truncated"):
+        AdaptiveHuffmanCodec.decode_to_bytes("0100001")
+
+    # Truncated NYT 8-bit literal in multi-symbol stream ('z' is unseen -> NYT + 8 bits)
+    encoded_unseen = AdaptiveHuffmanCodec.encode("abz")
+    for cut in (1, 4, 7):
+        with pytest.raises(ValueError, match="Truncated"):
+            AdaptiveHuffmanCodec.decode_to_bytes(encoded_unseen[:-cut])
+
+    # Truncated tree walk (last symbol 'a' in 'abcdea' has codeword length >= 2)
+    encoded_seen = AdaptiveHuffmanCodec.encode("abcdea")
+    with pytest.raises(ValueError, match="Truncated"):
+        AdaptiveHuffmanCodec.decode_to_bytes(encoded_seen[:-1])
+

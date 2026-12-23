@@ -191,6 +191,10 @@ class AdaptiveHuffmanCodec:
         if not bitstring:
             return b""
 
+        for bit in bitstring:
+            if bit not in ("0", "1"):
+                raise ValueError(f"Invalid bit in stream: {bit}")
+
         tree = AdaptiveHuffmanTree()
         output_bytes = bytearray()
         pos = 0
@@ -201,6 +205,8 @@ class AdaptiveHuffmanCodec:
 
             if curr.is_leaf() and curr is tree.nyt:
                 # First symbol in fresh tree
+                if n - pos < 8:
+                    raise ValueError("Truncated bitstream: incomplete 8-bit literal.")
                 literal_bits = bitstring[pos:pos + 8]
                 pos += 8
                 symbol = int(literal_bits, 2)
@@ -213,9 +219,16 @@ class AdaptiveHuffmanCodec:
                 bit = bitstring[pos]
                 pos += 1
                 curr = curr.left if bit == "0" else curr.right
+                if curr is None:
+                    raise ValueError("Invalid bitstream path: encountered missing tree branch.")
+
+            if not curr.is_leaf():
+                raise ValueError("Truncated or incomplete bitstream: trailing bits did not reach a leaf.")
 
             if curr is tree.nyt:
                 # Read 8-bit uncompressed literal
+                if n - pos < 8:
+                    raise ValueError("Truncated bitstream: incomplete 8-bit literal after NYT.")
                 literal_bits = bitstring[pos:pos + 8]
                 pos += 8
                 symbol = int(literal_bits, 2)
@@ -223,9 +236,10 @@ class AdaptiveHuffmanCodec:
                 tree.update(symbol)
             else:
                 symbol = curr.symbol
-                if symbol is not None:
-                    output_bytes.append(symbol)
-                    tree.update(symbol)
+                if symbol is None:
+                    raise ValueError("Invalid tree state: leaf node without symbol.")
+                output_bytes.append(symbol)
+                tree.update(symbol)
 
         return bytes(output_bytes)
 
