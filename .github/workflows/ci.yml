@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  test-and-verify:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run Python test suite
+        run: python -m pytest -v
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Verify HTML inline JavaScript syntax and metadata
+        run: |
+          node - <<'EOF'
+          const fs = require("fs");
+          const vm = require("vm");
+          const files = ["index.html", "interactive_explorer.html"];
+          const contents = files.map((f) => fs.readFileSync(f, "utf8"));
+          if (contents[0] !== contents[1]) {
+            throw new Error("index.html and interactive_explorer.html are out of sync");
+          }
+          for (let i = 0; i < files.length; i++) {
+            const file = files[i];
+            const html = contents[i];
+            if (!/<html\s[^>]*lang="en"/i.test(html)) throw new Error(`${file}: missing lang="en"`);
+            if (!/<main\b/i.test(html) || !/<\/main>/i.test(html)) throw new Error(`${file}: missing <main> landmark`);
+            const ldMatch = html.match(/<script\s+type="application\/ld\+json">([\s\S]*?)<\/script>/i);
+            if (!ldMatch) throw new Error(`${file}: missing JSON-LD`);
+            JSON.parse(ldMatch[1]);
+            const scripts = [...html.matchAll(/<script(?![^>]*\bsrc=)(?![^>]*application\/ld\+json)[^>]*>([\s\S]*?)<\/script>/gi)];
+            if (scripts.length !== 1) throw new Error(`${file}: expected 1 inline script, found ${scripts.length}`);
+            new vm.Script(scripts[0][1], { filename: file });
+            console.log(`Verified ${file} (${scripts.length} inline script)`);
+          }
+          EOF

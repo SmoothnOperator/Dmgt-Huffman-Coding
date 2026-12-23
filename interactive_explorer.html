@@ -1,8 +1,29 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>PrefixOptima — Optimal Prefix Codes & Data Compression Studio</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PrefixOptima — Optimal Prefix Codes &amp; Data Compression Studio</title>
+  <meta name="description" content="PrefixOptima: Interactive Huffman Coding and Optimal Prefix Codes Studio featuring bit-by-bit tree walk decoding, Shannon-Fano comparison, bitstream fault injection, Kraft-McMillan graph invariants, and min-heap assembly visualization.">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <meta property="og:title" content="PrefixOptima — Optimal Prefix Codes &amp; Data Compression Studio">
+  <meta property="og:description" content="Interactive Huffman Coding studio with bit-by-bit tree walk decoder, Shannon-Fano comparator, fault injector, and min-heap assembly visualizer.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="og-preview.svg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="PrefixOptima — Optimal Prefix Codes &amp; Data Compression Studio">
+  <meta name="twitter:description" content="Interactive Huffman Coding studio with bit-by-bit tree walk decoder, Shannon-Fano comparator, fault injector, and min-heap assembly visualizer.">
+  <meta name="twitter:image" content="og-preview.svg">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "PrefixOptima — Optimal Prefix Codes & Data Compression Studio",
+    "description": "Interactive Huffman Coding and Optimal Prefix Codes Studio featuring bit-by-bit tree walk decoding, Shannon-Fano comparison, bitstream fault injection, and min-heap assembly visualization.",
+    "applicationCategory": "EducationalApplication",
+    "operatingSystem": "Any"
+  }
+  </script>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
     body {
@@ -491,7 +512,7 @@
       </div>
 
       <!-- Website Navigation Tabs (Full Width Grid) -->
-      <nav class="w-full grid grid-cols-2 sm:grid-cols-5 gap-1.5 bg-slate-100 p-1.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold">
+      <nav aria-label="Studio workspace views" class="w-full grid grid-cols-2 sm:grid-cols-5 gap-1.5 bg-slate-100 p-1.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold">
         <button id="tab-sandbox-btn" onclick="switchTab('sandbox')" class="tab-btn tab-active px-3 py-2 rounded-lg transition flex items-center justify-center text-center">
           ⚡ Studio & Walk
         </button>
@@ -510,6 +531,7 @@
       </nav>
     </header>
 
+    <main class="space-y-4">
     <!-- Global UI Error Banner -->
     <div id="ui-error-banner" role="alert" class="hidden rounded-xl border border-rose-300 bg-rose-50 px-4 py-3 text-xs sm:text-sm text-rose-900 flex items-center justify-between gap-3 shadow-sm">
       <div class="flex items-center gap-2 min-w-0">
@@ -1558,6 +1580,7 @@
         </div>
       </div>
     </div>
+    </main>
 
     <!-- Modern Footer -->
     <footer class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500 font-medium">

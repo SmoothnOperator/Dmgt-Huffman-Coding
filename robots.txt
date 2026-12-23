@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://smoothnoperator.github.io/Dmgt-Huffman-Coding/sitemap.xml
