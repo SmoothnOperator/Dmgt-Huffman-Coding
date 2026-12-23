@@ -55,9 +55,16 @@ class HuffmanCodec:
         """
         if not bitstring:
             return ""
+        if root is None:
+            raise ValueError("Huffman tree root cannot be None.")
 
         # Special case: single unique character tree
         if root.left and root.left.is_leaf() and root.right is None:
+            for bit in bitstring:
+                if bit not in ("0", "1"):
+                    raise ValueError(f"Invalid bit in stream: {bit}")
+                if bit == "1":
+                    raise ValueError("Invalid bit '1' for single-symbol Huffman tree.")
             return root.left.char * len(bitstring)
 
         decoded_chars = []
@@ -71,9 +78,15 @@ class HuffmanCodec:
             else:
                 raise ValueError(f"Invalid bit in stream: {bit}")
 
+            if current is None:
+                raise ValueError("Invalid bitstream path: encountered missing tree branch.")
+
             if current.is_leaf():
                 decoded_chars.append(current.char)
                 current = root
+
+        if current is not root:
+            raise ValueError("Truncated or incomplete bitstream: trailing bits did not reach a leaf.")
 
         return "".join(decoded_chars)
 

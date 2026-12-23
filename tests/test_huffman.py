@@ -121,3 +121,33 @@ def test_tree_with_history():
     regular_tree.build_tree(text)
     assert len(codes_history) == len(regular_tree.get_codes())
 
+
+def test_decode_rejects_invalid_bit_characters():
+    tree = HuffmanTree()
+    root = tree.build_tree("abracadabra")
+
+    with pytest.raises(ValueError, match="Invalid bit"):
+        HuffmanCodec.decode_from_bitstring("01x0", root)
+
+    single_tree = HuffmanTree()
+    single_root = single_tree.build_tree("AAAA")
+    with pytest.raises(ValueError, match="Invalid bit"):
+        HuffmanCodec.decode_from_bitstring("0a", single_root)
+    with pytest.raises(ValueError, match="Invalid bit"):
+        HuffmanCodec.decode_from_bitstring("01", single_root)
+
+
+def test_decode_rejects_truncated_bitstream():
+    text = "abracadabra"
+    tree = HuffmanTree()
+    root = tree.build_tree(text)
+    bitstring = HuffmanCodec.encode_to_bitstring(text, tree.get_codes())
+
+    # Truncate mid-codeword (remove last bit of a multi-bit symbol)
+    # Find a symbol with code length >= 2 and encode just a prefix of it
+    multi_bit_code = next(code for code in tree.get_codes().values() if len(code) >= 2)
+    truncated = bitstring + multi_bit_code[:-1]
+    with pytest.raises(ValueError, match="Truncated"):
+        HuffmanCodec.decode_from_bitstring(truncated, root)
+
+
